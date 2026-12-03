@@ -58,8 +58,8 @@ button{cursor:pointer}:focus-visible{outline:3px solid var(--lb);outline-offset:
   <h1>Hallo Jonna</h1>
   <p id="today"></p>
   <div class="choices">
-    <button class="choice primary" data-start="training"><b>Vor dem Training</b><span>Mobility + Activation, Miniband, Rumpf · ca. 28 Min</span></button>
-    <button class="choice" data-start="mobility"><b>Nur Mobility</b><span>morgens oder an freien Tagen · ca. 11 Min</span></button>
+    <button class="choice primary" data-start="training"><b>Vor dem Training</b><span>Mobility + Activation, Miniband, Rumpf · ca. 30 Min</span></button>
+    <button class="choice" data-start="mobility"><b>Nur Mobility</b><span>morgens oder an freien Tagen · ca. 13 Min</span></button>
   </div>
   <button class="resume" id="resumeBtn" hidden>Angefangene Einheit fortsetzen</button>
   <div class="nudge" id="nudge" hidden>Neue Woche – schick Thorben noch deinen Wochenbericht von letzter Woche.<button class="go" id="nudgeBtn">Wochenbericht öffnen</button></div>
@@ -201,8 +201,8 @@ const EX=[
  {id:"S1",b:"S",n:"Schulterrotation",h:"Im Stand, Arme locker. Beide Schultern in großen Kreisen bewegen, erst vorwärts, dann rückwärts.",d:"10 vorwärts · 10 rückwärts"},
  {id:"S2",b:"S",n:"Schulter-CARs",h:"Faust ballen, Rumpf fest. Den gestreckten Arm so langsam und so groß wie möglich kreisen: vorne hoch, über den Kopf, hinten herum zurück. Nur die Schulter bewegt sich.",d:"3 je Richtung, je Arm"},
  {id:"S3",b:"S",n:"Sleeper Stretch",h:"Seitlage, Oberarm 90° vor dem Körper, Ellbogen 90°. Mit der freien Hand den Unterarm sanft Richtung Boden führen. Schulterblatt bleibt am Boden.",d:"rechts 1 Min · links 1 Min · rechts 1 Min"},
- {id:"H1",b:"H",n:"Hüft-CARs",h:"Aufrecht stehen, an der Wand abstützen, Rumpf fest. Knie hoch, so langsam und so groß wie möglich nach außen öffnen, nach hinten führen und unter dem Körper zurück. Nur die Hüfte bewegt sich, Becken und Oberkörper bleiben ruhig.",d:"3 je Richtung, je Seite"},
- {id:"H2",b:"H",n:"Couch Stretch",h:"Hinteres Knie an einer Wand oder Couch, Fußrücken an der Wand, vorderer Fuß aufgestellt. Gesäß anspannen, Becken nach vorne schieben, Oberkörper aufrichten. Kein Hohlkreuz.",d:"1 Min je Seite"},
+ {id:"H1",b:"H",n:"Hüft-CARs",h:"Aufrecht stehen, an der Wand abstützen, Rumpf fest. Knie hoch, so langsam und so groß wie möglich nach außen öffnen, nach hinten führen und unter dem Körper zurück. Nur die Hüfte bewegt sich, Becken und Oberkörper bleiben ruhig.",d:"5 je Richtung, je Seite"},
+ {id:"H2",b:"H",n:"Couch Stretch",h:"Hinteres Knie an einer Wand oder Couch, Fußrücken an der Wand, vorderer Fuß aufgestellt. Gesäß anspannen, Becken nach vorne schieben, Oberkörper aufrichten. Kein Hohlkreuz.",d:"2 Min je Seite"},
  {id:"A1",b:"A",n:"ASLR mit Band, wechselseitig",h:"Rückenlage, Beine gestreckt, Miniband um beide Fußsohlen, Fußspitzen zu dir. Ein Bein drückt gegen den Zug in den Boden, das andere zieht gestreckt nach oben, ohne dass sich das Becken bewegt. Langsam ablegen, Seite wechseln.",d:"2 × 8 je Seite"},
  {id:"A2",b:"A",n:"Hip Bridge",h:"Füße hüftbreit, Fersen in den Boden. Becken hoch, bis Knie, Hüfte und Schulter eine Linie bilden, oben 3 s halten. Die ganze Fußsohle bleibt am Boden.",d:"2 × 8"},
  {id:"A3",b:"A",n:"Half Kneeling Step Up",h:"Halbknie-Stand, vorderer Fuß auf einer gefalteten Matte. Über das vordere Bein aufstehen, hinteres Knie bis Hüfthöhe hochziehen, oben 3 s halten. Kontrolliert zurück.",d:"2 × 5 je Seite"},
