@@ -58,8 +58,8 @@ button{cursor:pointer}:focus-visible{outline:3px solid var(--lb);outline-offset:
   <h1>Hallo Jonna</h1>
   <p id="today"></p>
   <div class="choices">
-    <button class="choice primary" data-start="training"><b>Vor dem Training</b><span>Mobility + Activation, Miniband, Rumpf · ca. 30 Min</span></button>
-    <button class="choice" data-start="mobility"><b>Nur Mobility</b><span>morgens oder an freien Tagen · ca. 13 Min</span></button>
+    <button class="choice primary" data-start="training"><b>Vor dem Training</b><span>Daily Routine + Activation, Miniband, Rumpf · ca. 30 Min</span></button>
+    <button class="choice" data-start="mobility"><b>Daily Routine</b><span>jeden Morgen und an freien Tagen · ca. 13 Min</span></button>
   </div>
   <button class="resume" id="resumeBtn" hidden>Angefangene Einheit fortsetzen</button>
   <div class="nudge" id="nudge" hidden>Neue Woche – schick Thorben noch deinen Wochenbericht von letzter Woche.<button class="go" id="nudgeBtn">Wochenbericht öffnen</button></div>
@@ -212,8 +212,8 @@ const EX=[
  {id:"R1",b:"R",n:"Dead Bug (gerade)",h:"Rückenlage, Arme senkrecht, Hüfte und Knie 90°. Unterer Rücken am Boden. Gegengleich Arm und Bein langsam strecken, ausatmen, zurück.",d:"2 × 10 je Seite"},
  {id:"R2",b:"R",n:"Pallof Press (diagonal)",h:"Theraband seitlich auf Brusthöhe befestigen. Halbknie-Stand, inneres Knie am Boden. Band gerade nach vorne drücken, 2 s halten, zurück. Oberkörper dreht nicht mit.",d:"2 × 10 je Seite"}
 ];
-const BL={G:"1 · Mobility – Gelenkhygiene",S:"1 · Mobility – Schulterfokus",H:"1 · Mobility – Hüftfokus",A:"2 · Activation & Correctives",B:"3 · Miniband-Serie",R:"4 · Rumpfstabilität"};
-const KIND={training:{t:"Vor dem Training",b:["G","S","H","A","B","R"]},mobility:{t:"Nur Mobility",b:["G","S","H"]}};
+const BL={G:"1 · Daily Routine – Gelenkhygiene",S:"1 · Daily Routine – Schulterfokus",H:"1 · Daily Routine – Hüftfokus",A:"2 · Activation & Correctives",B:"3 · Miniband-Serie",R:"4 · Rumpfstabilität"};
+const KIND={training:{t:"Vor dem Training",b:["G","S","H","A","B","R"]},mobility:{t:"Daily Routine",b:["G","S","H"]}};
 const FEEL=[["leicht","zu leicht"],["passt","passt"],["schwer","zu schwer"],["schmerz","Schmerz"]];
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -347,7 +347,7 @@ function renderWeek(){
   L.push("");
   keys.forEach((k,i)=>{const ss=list.filter(s=>s.date===k);
     if(!ss.length){L.push(DN[i]+" "+dm(days[i])+" –");return}
-    ss.forEach(s=>{const its=Object.values(s.items||{});L.push(DN[i]+" "+dm(days[i])+" "+(s.kind==="training"?"Training":"Mobility")+" "+its.filter(x=>x.done).length+"/"+its.length)})});
+    ss.forEach(s=>{const its=Object.values(s.items||{});L.push(DN[i]+" "+dm(days[i])+" "+(s.kind==="training"?"Training":"Daily Routine")+" "+its.filter(x=>x.done).length+"/"+its.length)})});
   const fl=[];Object.entries(cnt).forEach(([id,c])=>{const ex=EX.find(e=>e.id===id),n=id+" "+(ex?ex.n:"");
     if(c.schmerz)fl.push("⚠ "+n+": Schmerz "+c.schmerz+"×");if(c.schwer)fl.push(n+": zu schwer "+c.schwer+"×");if(c.leicht)fl.push(n+": zu leicht "+c.leicht+"×")});
   const ms=Object.entries(cnt).filter(([,c])=>c.miss).map(([id,c])=>id+(c.miss>1?" ("+c.miss+"×)":""));if(ms.length)fl.push("ausgelassen: "+ms.join(", "));
