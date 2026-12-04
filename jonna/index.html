@@ -224,7 +224,7 @@ const store={get(k,f){try{const v=localStorage.getItem(k);return v?JSON.parse(v)
 
 const COACH_WA="4915156165578";
 /* Videos/Fotos: Datei in den Ordner "media" neben diese Seite legen und hier eintragen, z. B. G1:"media/G1.mp4" */
-const MEDIA={};
+const MEDIA={G1:"media/G1.mp4",G2:"media/G2.mp4",G4:"media/G3.mp4",G5:"media/G4.mp4",G6:"media/G5.mp4",G7:"media/G6.mp4",S1:"media/S1.mp4",S2:"media/S2.mp4",S3:"media/S3.mp4",H1:"media/H1.mp4",H2:"media/H2.mp4",A1:"media/A1.mp4",A2:"media/A2.mp4",A3:"media/A3.mp4",A4:"media/A4.mp4",B1:"media/B1.mp4",B2:"media/B2.mp4",R1:"media/R1.mp4",R2:"media/R2.mp4"};
 let cur=store.get("jg-draft",null),openId=null;
 let weekOff=0;
 
@@ -250,7 +250,7 @@ $("#resumeBtn").addEventListener("click",()=>show("start"));
 
 function mediaHtml(id){
   const src=MEDIA[id];if(!src)return"";
-  return '<div class="media">'+(/\.(mp4|webm|mov)$/i.test(src)?'<video controls playsinline preload="metadata" src="'+esc(src)+'"></video>':'<img alt="" src="'+esc(src)+'">')+"</div>";
+  return '<div class="media">'+(/\.(mp4|webm|mov)$/i.test(src)?'<video controls playsinline muted loop preload="metadata" src="'+esc(src)+'"></video>':'<img alt="" src="'+esc(src)+'">')+"</div>";
 }
 function renderRun(){
   const ids=Object.keys(cur.items),done=ids.filter(i=>cur.items[i].done).length;
