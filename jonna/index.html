@@ -58,8 +58,8 @@ button{cursor:pointer}:focus-visible{outline:3px solid var(--lb);outline-offset:
   <h1>Hallo Jonna</h1>
   <p id="today"></p>
   <div class="choices">
-    <button class="choice primary" data-start="training"><b>Vor dem Training</b><span>Daily Routine + Activation, Miniband, Rumpf · ca. 30 Min</span></button>
-    <button class="choice" data-start="mobility"><b>Daily Routine</b><span>jeden Morgen und an freien Tagen · ca. 13 Min</span></button>
+    <button class="choice primary" data-start="training"><b>Vor dem Training</b><span>Daily Routine + Activation, Miniband, Rumpf · ca. 29 Min</span></button>
+    <button class="choice" data-start="mobility"><b>Daily Routine</b><span>jeden Morgen und an freien Tagen · ca. 12 Min</span></button>
   </div>
   <button class="resume" id="resumeBtn" hidden>Angefangene Einheit fortsetzen</button>
   <div class="nudge" id="nudge" hidden>Neue Woche – schick Thorben noch deinen Wochenbericht von letzter Woche.<button class="go" id="nudgeBtn">Wochenbericht öffnen</button></div>
@@ -193,11 +193,10 @@ a.go{display:grid;place-items:center;text-decoration:none}
 const EX=[
  {id:"G1",b:"G",n:"Sprunggelenk",h:"Auf einem Bein stehen (an der Wand abstützen), Fuß in der Luft langsam kreisen. Zehen ziehen, Kreis groß machen.",d:"5 je Richtung, je Seite"},
  {id:"G2",b:"G",n:"Knie",h:"Füße zusammen, Hände auf den Knien, leicht gebeugt. Knie gemeinsam langsam kreisen.",d:"5 je Richtung"},
- {id:"G3",b:"G",n:"Hüfte",h:"Auf einem Bein stehen, Knie hoch, dann nach außen öffnen, nach hinten führen und zurück. Oberkörper bleibt senkrecht.",d:"5 je Richtung, je Seite"},
- {id:"G4",b:"G",n:"Becken & Lendenwirbelsäule",h:"Hüftbreiter Stand, Hände an der Hüfte. Becken langsam kreisen, der Oberkörper bleibt über den Füßen.",d:"5 je Richtung"},
- {id:"G5",b:"G",n:"Brustwirbelsäule",h:"Hüftbreiter Stand, Arme vor der Brust verschränkt. Becken fest, nur den Oberkörper nach rechts und links drehen.",d:"5 je Seite"},
- {id:"G6",b:"G",n:"Halswirbelsäule",h:"Kopf langsam nach rechts und links drehen, dann Ohr Richtung Schulter neigen. Kleine, ruhige Bewegungen.",d:"5 je Richtung"},
- {id:"G7",b:"G",n:"Handgelenk & Ellbogen",h:"Hände ineinander verschränken, Handgelenke kreisen. Dann die Unterarme drehen (Handfläche hoch und runter).",d:"5 je Richtung"},
+ {id:"G4",nr:"G3",b:"G",n:"Becken & Lendenwirbelsäule",h:"Hüftbreiter Stand, Hände an der Hüfte. Becken langsam kreisen, der Oberkörper bleibt über den Füßen.",d:"5 je Richtung"},
+ {id:"G5",nr:"G4",b:"G",n:"Brustwirbelsäule",h:"Hüftbreiter Stand, Arme vor der Brust verschränkt. Becken fest, nur den Oberkörper nach rechts und links drehen.",d:"5 je Seite"},
+ {id:"G6",nr:"G5",b:"G",n:"Halswirbelsäule",h:"Kopf langsam nach rechts und links drehen, dann Ohr Richtung Schulter neigen. Kleine, ruhige Bewegungen.",d:"5 je Richtung"},
+ {id:"G7",nr:"G6",b:"G",n:"Handgelenk & Ellbogen",h:"Hände ineinander verschränken, Handgelenke kreisen. Dann die Unterarme drehen (Handfläche hoch und runter).",d:"5 je Richtung"},
  {id:"S1",b:"S",n:"Schulterrotation",h:"Im Stand, Arme locker. Beide Schultern in großen Kreisen bewegen, erst vorwärts, dann rückwärts.",d:"10 vorwärts · 10 rückwärts"},
  {id:"S2",b:"S",n:"Schulter-CARs",h:"Faust ballen, Rumpf fest. Den gestreckten Arm so langsam und so groß wie möglich kreisen: vorne hoch, über den Kopf, hinten herum zurück. Nur die Schulter bewegt sich.",d:"3 je Richtung, je Arm"},
  {id:"S3",b:"S",n:"Sleeper Stretch",h:"Seitlage, Oberarm 90° vor dem Körper, Ellbogen 90°. Mit der freien Hand den Unterarm sanft Richtung Boden führen. Schulterblatt bleibt am Boden.",d:"rechts 1 Min · links 1 Min · rechts 1 Min"},
@@ -216,6 +215,7 @@ const BL={G:"1 · Daily Routine – Gelenkhygiene",S:"1 · Daily Routine – Sch
 const KIND={training:{t:"Vor dem Training",b:["G","S","H","A","B","R"]},mobility:{t:"Daily Routine",b:["G","S","H"]}};
 const FEEL=[["leicht","zu leicht"],["passt","passt"],["schwer","zu schwer"],["schmerz","Schmerz"]];
 const $=s=>document.querySelector(s);
+const lab=id=>{const e=EX.find(x=>x.id===id);return e?(e.nr||e.id):id};
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad=n=>String(n).padStart(2,"0");
 const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
@@ -261,7 +261,7 @@ function renderRun(){
     const it=cur.items[e.id],open=openId===e.id;
     if(e.b!==lastB){html+='<h3 class="blk">'+BL[e.b]+"</h3>";lastB=e.b}
     const feelTxt=it.feel?" · "+FEEL.find(f=>f[0]===it.feel)[1]:"";
-    html+='<article class="ex'+(it.done?" done":"")+'" id="ex-'+e.id+'"><button class="exh" data-open="'+e.id+'" aria-expanded="'+open+'"><span class="nr">'+(it.done?"✓":e.id)+'</span><span class="t"><b>'+e.n+"</b><span>"+(it.done?esc(it.amount)+esc(feelTxt):e.d)+"</span></span></button>";
+    html+='<article class="ex'+(it.done?" done":"")+'" id="ex-'+e.id+'"><button class="exh" data-open="'+e.id+'" aria-expanded="'+open+'"><span class="nr">'+(it.done?"✓":lab(e.id))+'</span><span class="t"><b>'+e.n+"</b><span>"+(it.done?esc(it.amount)+esc(feelTxt):e.d)+"</span></span></button>";
     if(open){
       html+='<div class="exb">'+mediaHtml(e.id)+'<p class="how">'+e.h+'</p><div class="dose">Ziel: '+e.d+'</div>'+
       '<label class="l" for="amt-'+e.id+'">Was hast du gemacht?</label><input class="inp" id="amt-'+e.id+'" data-amt="'+e.id+'" value="'+esc(it.amount)+'">'+
@@ -313,7 +313,7 @@ function sessHtml(s){
   const its=s.items||{},ids=Object.keys(its),done=ids.filter(i=>its[i]&&its[i].done).length;
   const kt=(KIND[s.kind]||{t:"Einheit"}).t;
   const rows=ids.map(i=>{const it=its[i]||{},ex=EX.find(e=>e.id===i),f=FEEL.find(x=>x[0]===it.feel);
-    return "<tr"+(it.done?"":' class="miss"')+"><td>"+esc(i)+"</td><td>"+esc(ex?ex.n:i)+"<br><small>"+(it.done?esc(it.amount):"nicht gemacht")+(f?" · <b>"+f[1]+"</b>":"")+"</small></td></tr>"}).join("");
+    return "<tr"+(it.done?"":' class="miss"')+"><td>"+esc(lab(i))+"</td><td>"+esc(ex?ex.n:i)+"<br><small>"+(it.done?esc(it.amount):"nicht gemacht")+(f?" · <b>"+f[1]+"</b>":"")+"</small></td></tr>"}).join("");
   return '<details class="sess"><summary><b>'+esc(fmtDate(s.date))+" · "+esc(kt)+"</b><span>"+done+"/"+ids.length+" "+flags(s)+'</span></summary><div class="det"><table>'+rows+"</table>"+(s.note?'<p class="nt">„'+esc(s.note)+'“</p>':"")+"</div></details>";
 }
 function mine(){return store.get("jg-sessions",[]).sort((a,b)=>String(b.savedAt).localeCompare(String(a.savedAt)))}
@@ -348,11 +348,11 @@ function renderWeek(){
   keys.forEach((k,i)=>{const ss=list.filter(s=>s.date===k);
     if(!ss.length){L.push(DN[i]+" "+dm(days[i])+" –");return}
     ss.forEach(s=>{const its=Object.values(s.items||{});L.push(DN[i]+" "+dm(days[i])+" "+(s.kind==="training"?"Training":"Daily Routine")+" "+its.filter(x=>x.done).length+"/"+its.length)})});
-  const fl=[];Object.entries(cnt).forEach(([id,c])=>{const ex=EX.find(e=>e.id===id),n=id+" "+(ex?ex.n:"");
+  const fl=[];Object.entries(cnt).forEach(([id,c])=>{const ex=EX.find(e=>e.id===id),n=lab(id)+" "+(ex?ex.n:"");
     if(c.schmerz)fl.push("⚠ "+n+": Schmerz "+c.schmerz+"×");if(c.schwer)fl.push(n+": zu schwer "+c.schwer+"×");if(c.leicht)fl.push(n+": zu leicht "+c.leicht+"×")});
-  const ms=Object.entries(cnt).filter(([,c])=>c.miss).map(([id,c])=>id+(c.miss>1?" ("+c.miss+"×)":""));if(ms.length)fl.push("ausgelassen: "+ms.join(", "));
+  const ms=Object.entries(cnt).filter(([,c])=>c.miss).map(([id,c])=>lab(id)+(c.miss>1?" ("+c.miss+"×)":""));if(ms.length)fl.push("ausgelassen: "+ms.join(", "));
   L.push("");L.push(fl.length?"Auffällig:":"Auffällig: nichts");fl.forEach(x=>L.push("• "+x));
-  const ch=[];list.forEach(s=>Object.entries(s.items||{}).forEach(([id,it])=>{const ex=EX.find(e=>e.id===id);if(ex&&it.done&&it.amount&&it.amount!==ex.d)ch.push(id+" ("+dm(new Date(s.date+"T12:00"))+"): "+it.amount)}));
+  const ch=[];list.forEach(s=>Object.entries(s.items||{}).forEach(([id,it])=>{const ex=EX.find(e=>e.id===id);if(ex&&it.done&&it.amount&&it.amount!==ex.d)ch.push(lab(id)+" ("+dm(new Date(s.date+"T12:00"))+"): "+it.amount)}));
   if(ch.length){L.push("");L.push("Abweichender Umfang:");ch.forEach(x=>L.push("• "+x))}
   const nt=list.filter(s=>s.note);if(nt.length){L.push("");L.push("Notizen:");nt.forEach(s=>L.push("• "+dm(new Date(s.date+"T12:00"))+" "+s.note))}
   const txt=L.join("\n");$("#weekText").textContent=txt;
@@ -366,7 +366,7 @@ $("#nudgeBtn").addEventListener("click",()=>{weekOff=-1;document.querySelectorAl
 function mini(){const {list}=weekData(0);$("#weekMini").textContent="Diese Woche: "+new Set(list.map(s=>s.date)).size+"/7 Tage"}
 mini();
 {const last=ds(monday(-1));if(weekData(-1).list.length&&store.get("jg-sent","")<last&&new Date().getDay()!==0)$("#nudge").hidden=false}
-if(cur){$("#resumeBtn").hidden=false;openId=Object.keys(cur.items).find(i=>!cur.items[i].done)||null}
+if(cur){Object.keys(cur.items).forEach(k=>{if(!EX.some(e=>e.id===k))delete cur.items[k]});store.set("jg-draft",cur);$("#resumeBtn").hidden=false;openId=Object.keys(cur.items).find(i=>!cur.items[i].done)||null}
 show("start");
 }
 </script>
