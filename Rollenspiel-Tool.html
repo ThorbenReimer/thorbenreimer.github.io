@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Rollenspiel Trainer–Athlet</title>
+<style>
+:root{--bg:#161E2E;--panel:#1E2D45;--line:#2A3A55;--acc:#378ADD;--lb:#7AB8F5;--ink:#FFFFFF;--body:#D0DCE8;--muted:#7A9CC0;--ath:#F0A257}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--body);font:17px/1.5 Calibri,Carlito,"Segoe UI",system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:Georgia,serif;color:var(--ink);font-weight:400;line-height:1.15;margin:0}
+button{font:inherit;cursor:pointer;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:10px 16px;-webkit-tap-highlight-color:transparent}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button:disabled{opacity:.4}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--lb);outline-offset:2px}
+input,textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);border-radius:12px;background:#121926;color:var(--ink);padding:12px}
+label{display:block;font-size:15px;color:var(--ink);margin:14px 0 6px}
+.app{max-width:620px;margin:0 auto;padding:0 16px 40px}
+header{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:2px solid var(--acc);margin-bottom:18px}
+header img{height:30px}
+header .t{font-family:Georgia,serif;color:#fff;font-size:20px}
+header .s{font-size:13px;color:var(--muted)}
+.hint{font-size:14px;color:var(--muted)}
+.card{background:var(--panel);border-radius:14px;padding:16px;margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips button{min-height:44px;padding:8px 14px;border-radius:999px;font-size:15px}
+.chips button.on{background:var(--acc);border-color:var(--acc)}
+.focus{margin-top:12px;border-left:4px solid var(--lb);background:var(--panel);border-radius:0 12px 12px 0;padding:10px 14px;font-size:15px}
+.focus strong{color:#fff}
+.case .rec-tag{display:inline-block;font-size:12px;background:var(--acc);color:#fff;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:middle}
+.case{width:100%;text-align:left;display:block;margin-bottom:10px;padding:14px 16px}
+.case h3{font-size:19px;margin-bottom:2px}
+.case.sel{border:2px solid var(--acc)}
+.secret{border:2px dashed var(--line);border-radius:12px;padding:14px;margin-top:10px}
+.secret.t{border-color:var(--acc)}.secret.a{border-color:var(--ath)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.row>*{flex:1}
+.stick{position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:2}
+.rec{width:100%;min-height:72px;font-size:19px;display:flex;align-items:center;justify-content:center;gap:10px}
+.rec .dot{width:18px;height:18px;border-radius:50%;background:#E05555}
+.rec.live{border:2px solid #E05555;background:#3A2230}
+.rec.live .dot{animation:p 1.2s infinite}@keyframes p{50%{opacity:.2}}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.who button{min-height:64px;font-size:18px;border-width:2px}
+.who .on.T{background:var(--acc);border-color:var(--acc)}.who .on.A{background:var(--ath);border-color:var(--ath);color:#161E2E}
+.clock{text-align:center;font:600 15px Georgia,serif;color:var(--muted);margin-top:6px}
+.turn{border-left:5px solid var(--acc);background:var(--panel);border-radius:0 12px 12px 0;padding:10px 12px;margin-top:8px}
+.turn.A{border-color:var(--ath)}.turn.flag{background:#2E2A1E}
+.turn .m{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+.turn .m button{min-height:34px;padding:2px 10px;font-size:13px}
+.turn .m .sw{margin-right:auto}
+.turn .m .on{background:#E8A92A;color:#161E2E;border-color:#E8A92A}
+.turn .x{color:var(--ink);outline:none;padding:4px 0;white-space:pre-wrap}
+.partial{opacity:.6;font-style:italic}
+.empty{border:2px dashed var(--line);border-radius:12px;padding:28px 16px;text-align:center;color:var(--muted);margin-top:8px}
+.ok{background:#1D3A2C;border:1px solid #2E9A62;border-radius:12px;padding:12px 14px;margin-top:12px;color:#fff}
+.warn{background:#3A2E1A;border:1px solid #E8A92A;border-radius:12px;padding:12px 14px;margin-top:12px}
+footer{margin-top:32px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);text-align:center}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPAAAABlCAYAAABz/m5iAAAURUlEQVR42u2deZRU1Z3HP7+3VHWzRNliVGgamkyMio6KCE0MkowmLlGJMZlMMnNysmAm24yZqMii9gDdLokaTWaSCRMgmTMZI1GIJzlxEhdcmsZBzCSRLOwoSNRRgYauqlfv/eaP94AW6e7qeq+Wrr7fc+pQTVffd+u++3n3d+/9/X4XKihVXaGqu1W1FSMjo4EjVR2mqjs01A5VHWlaxcho4AB8qqpm9IhWquoo0zJGRoXLqeC1TwfS3X6+CvhLVX0AeAp4AegEMkC+wDIFqI/+LYXqALuE9yJdwvYeAqQALVH5QwG3hOUDDIvaSQvoBx5wIOo7+6O+tB/YG70OiIg30AEWKjcC3w5c18tH/AheL3pf6PdJleh7aVS2VaImsUpYtlEoD+iKYH4F2ANsBf4A/B7YBLwoInkDcO/wCvAIMMv0KaMq0l5gC7AOeBR4WkReMgC/FeDRwPPA202fMapivRINND8AHhGRnAE4BPi9wOP9uL4HvA68BuyLXgei33VGJraY/vYmc98GjgfOAMYV+HevAs9G7ewd1aYazXEPzaWHR69hwHHR+3QNt+la4HYRWYVZxGJ6H8D5wAbgscic+RPwMrBPRDKGz349LBuAduDkPj6aAz4iImv6UbYVAX0I4ncAJwETgSZgUvTwOLEMcPvRQ6d733YS7rMPquqPgbkism0wj8A/Ay7p4df3A3cDzwykxYQqh/gR4H19fOxl4C9EZG/C135bBPU7gTOB86K1j6EJXWI7sDh64Hev+/DooXUGMDMC8LiErrkL+IqIPDAYO9MIVd2lb9UBVf2Uwa0kbf4L7VvbVHVYmepzjqpu1PjyVfXiAq/ZpKo39dD3ipGnqjcMxs40S1WDoxqjS1WvNqiVrM0fLqBDblbVoWXuB15MiPb01/lHVRtUdbkmp8WDrTMtOkYjfNFgNugAtlX1uZjwbFLVdJHX/4qq5hKC+PpK3VurzB3JAt5/1H//h4h822A2uCQiPvBczGIO9MPJ5+jr3wN8gcK9/HrTYlW9vOYBJlyZPLPbz7uBG0x3HrSKu5IbxHHdFJGlwKIEvocL3KuqJ9U6wO8j3HY4pK+LyG7TjxnMjhKVVhuh11VcNQDzaxbgyH3yim7/tRVYZvowg911sdKmvBdZgUn4F3xKVU+v1RF4LHBBt5+/IyJvmD48qJWtkvn4euCBhCK+PlerAL9K6KCxk9Bd7wem/w56VZNX3b9Fc+q4mq2qx9UcwCLSJSLzgMnAe0Tkz6b/GoCrqC4dhCGFcTWO0NusJhexEBHjz2xU8Xj0Y/TLLMksZgGcX7MAGxlVsZ5KqJyzDMBGRuXXH0jGsWOcqroGYCOj8moPYdx5XI3kzf4OBmAjozJoP2GyiLiqJ0x6QC1npUxM53x3vdv5Rqaup9/bQ4/X3Cud1sG0uNX+XY7PHsxubJnVaViiUknvDmDSypZXr70WfEysIYs1nzu2X+y+/aopsVNofTV/D3HTHFTuA75sWKKS6YjiKk+RQRaDEmA0GCdOajwa9LJfoSVNWJwIwJYNyWWNMKrctHIvYfpaA3DhDOfRYIBn4Al86O0pZFRquYT5veJqt4h0mUWswuk1GSmNktDbEgL4ebMP3C8vGoabpLJGCejtwIgEynnCANyvVQcx22FGSehdCUwrXzUAGxlRsXzlcfWQiOwxAPfPEX1Y1S8xG1V74j+XvnNnU0B8873UcEqdkmU4NF3QKKamEB55G0crROQ5A7CRUfl1Tcz57xbgJmo8qV2JRmAZhrGhjYq34KYAH41RRCfw6UokqXBqxHWmThwXggBEetxrIrGYckXzOVDz0KgBeOuBuwgDECgyq8hnROQJjC90cQpE/yhe7ln1cypwAD3KD1VQVA8gEnTHXvEDQTqPfhwoeKJ64KgyBNUsh5zdRT6LZZ1MYBynGNgZPb4OvKfIv30d+JyI/AQTzFC8tt84bQG33LIQgJaWkhPV2Lpuodj2GHzfIFRZDYv6sF/EyJsGbic8naEY/QaYIyLrMNFIsfeRlDJNgie2drThuHPV9zDz7orrRMIkcpv7Ce+ZwG3ABygu0uh7wE0i8motRF4MGjW2drThpEJ4zfy3GjQU+KaqntXbwWyq6qrqyar6IVVdATxdJLxPAR8UkS9UA7w1FY1UDngtA2816hLgQmCnqr5KGMZ36NAzizBAYRThIePF+jn/NjK3fywiOUxA/0CENz1X/dKvPAtqJtYUFQbYFL2S1jrgIhHZh8nIMfA08bDZXI5tI0FF9ptWryq9Uq3wmjmwmfMa9a2ZqnqKAdjMeY0GpoYD12KS2oVqaHtyRNq3h2xa0Lyr+s3mePCK7aB+3iBQWm0CHovOGu4EbMLtpbOAqQn18U+q6r0i8rtBDfCkJRvG+JpbmbetMQ2LOi7duXDatmprkMbF7cnA67gEee9BoFnEOsGkuiqJ/g/4gIhs6+E86vcQhvedSfxjQ68H/m7QmtCTbu4Y61v51eLWvVcc992WLasbFnVMqDqzOVUXH163Ds1738umnDkC+Z79sI1i6kVgew8x4ioiTwKXAhsTuNZHVfXcQQlwQ9szE/06a7U4qenqZVAvi+WmJluuVTUQN7atbU1izituHYHX9f2GbNcXXK/LBxOrXEIFffVhEdlFmGfbi3mtNLAwGtkHD8BNNz82yYafipM6W70jp4qql8Wy3cmOW/mRuLFtbatlp2+MB6+E8Oa6vj9qlPv5NS2z8nVuvYGXqsjY8ijwcAJFXQpcNGgAnvjPa98Z1A1dJY57Wnd4u0OMnZrs2JUbiRuXJAVvmsDLfn/UaPfzz14zxTPYVJ2+GY3YcXm5RVVTNQ9w063rTtOU/XOxndPUy/b4OfWy4LqTKzEnblyyttVyE4R3lG3grV49Cvx3AuVMAz5R0wBPWrS+KVBZKbY7SfN9u44enhOXEeJywOtlPdukvK0aMzoAFiUwFyaaC4+qSYDH3b6+ybeD1eK4p/Q28lYS4iThpZeRV2w3LZAyjiBVA3E78KMEipoAfLXmAG5a9Mw42/dXieue1h94ywlxoiNvLrNshDGbB5pagNcSKOdLqvrumgF4/O3r3hHYPGA5qdOLgfctELvWqqQhThreIbmdBt6BNwpvJUyjQwLnKC2qCYAb2n4zQvL8WNzUlDjwHrXFdIblWKsaFq2ZkFAanCXx4Q3P8NUI3o0tH80ZJAakvgUk4RY5W1U/NKABPvHm9UMs7fqh5abPP9ZWUSyIHfcMy6mPDXFj67olluPOS2afN7Ns5GjnGgPvgB6F9wPzSGZbaYmqDh+QAM+8+TGnLuV9x0qlL00S3qMhduy61cVC3Ni6NiF4j4y8xmyuCYgfAu5PoKjJwD8MSIB3puraJFX/t5rLlKyC4T5xarJl1/V7YSuENz0vKbO53pjNtab5hAERcfW1Si1oFQ3w+CXt14qT+prmsyWv5OGFLcdaNb5tbWNZ4U3VGXhrdxTeAixJoKjjgFtV1RoQAE9c8syHLcu5TQO/bMHuh8xpwV49vu25xnLBG2SLh1cCSaG4Jv1sVetfgbUJlHM58Y5nKQ/AExevm6I2S0Ust5gYV7EdxHbiLWyJt2rs4vaTS2s216HZeKvNnnophCHipCj4hZo8ZeUdhTPA1wiPBo2rVlUdQ7UG9DcsXnOi2vxQLGdEIS6Sbw1yT6P5zAZVUSuVPqdYZw9x02e6ysqGxWs+vHPBzJeO7PN2LLacVDLw5rKxzWbHdjoDP/8IXrZQbywJVP9Yob6cIsxmMSg9tFT1X4ifOmcC4QmFX666s2VOvfl3qUyq8yek6i4rZsU5DHLPrhMnf7mvjiW+PmQ56aL3jcPych1BRmfvaDlvT5Ijb5DLLhuS21Ezc15VfZi+w+D+DLxbRF4vY73eBzwSo4jngHNFxE+gLiOBDuCdMYvKEWYJebyqTOiDqX03xYXX9+3ZW6+b8fKO68/bk/eDK4O8t17cuiLN6QzipKZZab1vYuu6Oy07oX1eL7O8luCtcqWJfzKDndAo/BpwA/H3hlPAnao6rGoAntD69GViuzcUs+IsbhrNZzf4fmb2zgVTDpu7Ly5o3uX6+Ss1n4sHse28F8e9Vn0/gX3e7LIh2Z216KRRV6X1qk+g/0qCpvSDwH0JFHVWNK+uPMCTbu0YqzjfFrGc/gIiToog7/3Jz+Su7j5XPaRNC5p3OXEh9vPhWb3E3Of1Msvra3fkLaRx7QpkKa1PYARP+uE0F9iTQDnXRQeHVxBgVfF9vdNy0w3haXz9WW120SC/SwL/6p0t52/t6XNJQBzrqevWoV5m+chR582pRXhV1SE8hpMCjiepL3P1RiTwAKhPeEFrJ7AwgaKGAHeral3FAG5sW/dJcVJX93ehSSybQP29qt7fbJs//Td9fX7TguZddubA7CCfWy9uuqzwBl5meX125zXPXiNeDZ/gN7zA0Wwo5T8elJgRQSNKUK9lwC8SKGcGJU4Kb/UWHiiqraFpqv2hF4Wc+N5nt98444lC/2xzy6wXyXsf0bz3fDkgPjTy1uict7uOL7CTp4GRZa7buxJYMBpfgm0lP5rD7k2guHmqenbZAZacv0DS9WP7dbKACGLZaJC/btv8GSv7W5ntC2fssDL5KzWf21hKiA/BW1/78AJMLNCEFsJ9zHKZ9kOBsxMa5UqxN/w80JpAUcOAe0plSh8T4KbF7WeL7XxavVy/HTUCz/vG9nnT7ym2Qltamjd7Gf8KzXslgfjInNeZM0i2is7vx2eby1iv2UBjAuV8XFWPL1Ed7yEZN8sZhCc7lAVgCURuEset74+rpKTq0Hz2/u1jnBvjVurFlubNViafOMShh1XXinDOW/shgao6BPjrfvzJZao6ogz1ugi4I6EtoCZgqaqeSGncLK8lPDQ8rm5Q1ekl98Qav6RjlmXZv4TALnTbKNqG6QiydRfvaDnrjaQq19TaPikQZ7U47qlxM32E8GZW1Od2DoqRV1Vt4Bv0P1b1u8AXk/BuiuphAaOi0fYc4BLgg4Sr3iR8zMpqwoPONgIviEhnQt+hFbgxgaI2ABdIgmdAHwWwSuOSjoesVN2lhQIjtov6/nZHeP+mG6duTbojjm1tn+TGhDg0m3PL67NDrtnYcnquhqG1gNHAucAXgYuLLOrnhGlnniU84FqLqMvlwFXAKRG8o8t4FlcX4V7uZuB/gbtEZHeMdh0OPE0YvB9Xd4nIV0sC8ITF7VNxnCdRLcz53rIBOvH9S7bNn/Zkqe7GYYht99T+eYMdzqSxoj43bE6twKuqjYQn742OXmOAEwi3ZcZH75PQnwkPD3sper8nOsZzM/CrnkbpaE76PHBSlTTZPBFpi9nmfxU92OJaDnngShH5GUlHI6llz7HsVKowf2dBxML3stftWND8ZClb/8V5zZubWtuvCHxWi5MuEOLahDfS3cAVZbjOCT08DDzgNMKzeY+l0ZHZXC2akMB8+FequhT4+wSY+5aqPhfHKnjLItbYxe0ni+rsQj2uQh9nb9mOBc3fKccd2DKvebOl+SvUL2Rhq6bhJcERNk6/6c1EeyM6bLta9HJC5dwMJDFNbCTcWrITG4FdS64QNz2ykHmmOCkCL/PbwPL+qZx3Ycu85s0Nizous8W7X9ye44lrHF4ID63eDRyIRsMuwjC2bPQ+APZ3Gy07C1jxVUK3xEP7lcMJ/aOHRv1kaGQ+Do9G3m29jFavquptwNSoHl5U13w3sPdxxEtoP+D3Y1Vao/qkovdDCB1RbMJ9V7vb7+tJJkABEXlFVa8nTIYXdwX9KsK44bvjz4FvVmtCuuNRcdIz+wzUFwuEg5bnXbhl4Yz2SvTepkVrxgVO/YPipM452tw/stpcs/AaVX4N4r+AjyVQVCdwoYh0xDKhJ9odTSDnFmI+i+OigX9rpeAF2LJw5gtWvmu2etkN3c1pA69RmTQ3IbN8GPDvcdLwWACBzQXipIf0tfIcelpl2zWbuaPSLbhl4cwXLD9zpXq5DeLWRUkDDLxGlCMFz3bgloSKOxW4t9iMllZoFcv7+7ToxUJ976Bg/eOOllmZamjIwxDnc78OvMx/1mcMvEZl01LgiYTK+hhhNpD+P0zeddtTw7N5Z4PlOJN6C1yIjhVZsn3+tAXV1pIntf5ylJt1DlTLg8Vo0MyFpwKPk0xMcg64WkR+2p8/cjKe22RJMFYDv3dvq1zm95bt3FGNDbl73oX/Z7qTUQVM6WdU9Q7CTJQkEBq5VFUvEpFfF2xCWxKcju3U9Tz/FRQNVHTu1rlT9prbZmT0JrUR+l8noTHAj1S1oWCAReQ0saxeHTbwvZ9unzftIXOvjIyOGbH0GWBnQkWeAtynqm8vCOAAndSjT41YqJc9IJbeBGLOBzEyOjbE24BPAEnl1J4GrFLViX2PwDC2J/NZnBSq/ne3zm3+rblNRka9QvwU8HFCN9IkNB14RFWv6n0bSRmhxxqCLRv1Mi8Fmvq6uT1GRgVB/DBhppEXEiqyEVipqitVtVlV5a0AC8OONQKHaWG5q3sydiMjoz4hfhy4EFiTYLFXReU9qqrXqur0QxlInGMFWYvtEOQym9Xr+p65JUZG/Yb4j6p6MWFmy2tJJvWtA1wQvRR4XVXvsTjGsIxlY6F37miZ9Ya5HUZGRUHcJSKLCBPaLSWZFLXdg5BGAnMsxMoi8mbT2ctsrDtu+A/NbTAyig3y70Xkc8AUYD7wDJCUx+AeR1U73xSdLRao3rnxS6d3muY3MkoM5M2EB4DfRpjQfmr0OhU4OTKz6wk9suSo2GePMNb7IGEU1FagHVjtILx2aAQW2yHwujY5uTfuN01uZFQSkH3CrJkbgeXd0v++LXoNOQbAGcKECPuBAyJHjgFyUPkfsZzzVRUsB8h/Y3PLJftMUxsZlQ3qg9Ho2u9TER3Ndd3hC+PFSU9VL/MLzZ2wwjSpkdHA0P8DY91ZoyeDK6YAAAAASUVORK5CYII=" alt="TR"><div><div class="t">Rollenspiel Trainer &amp; Athlet</div><div class="s">Kommunikation · Modul 1</div></div></header>
+
+<!-- 1 Start -->
+<section id="s1">
+  <h2 style="font-size:26px">Runde wählen</h2>
+  <p class="hint">Zu zweit, ein Handy reicht. Jede Runde: neuer Partner, Rolle tauschen.</p>
+  <div class="chips" id="rounds"></div>
+  <div class="focus" id="r-focus"></div>
+  <div class="row" style="margin-top:4px"><div><label for="kt">Kürzel Trainer</label><input id="kt" maxlength="12" autocomplete="off" placeholder="z. B. TR"></div><div><label for="ka">Kürzel Athlet</label><input id="ka" maxlength="12" autocomplete="off" placeholder="z. B. LM"></div></div>
+  <p class="hint" style="margin:6px 0 0">Nur Initialen, keine vollen Namen.</p>
+  <h3 style="font-size:20px;margin-top:20px">Fall</h3>
+  <div id="cases" style="margin-top:10px"></div>
+  <button class="pri" id="to2" style="width:100%" disabled>Weiter: Fall besprechen</button>
+</section>
+
+<!-- 2 Briefing -->
+<section id="s2" hidden>
+  <h2 style="font-size:26px" id="c-title"></h2>
+  <div class="focus" id="b-focus"></div>
+  <div class="card" style="margin-top:12px"><strong style="color:#fff">Situation – lest ihr beide:</strong><p id="c-set" style="margin:6px 0 0"></p></div>
+  <div class="card">
+    <strong style="color:#fff">Geheime Karten</strong>
+    <p class="hint" style="margin:4px 0 0">Nur die jeweilige Rolle schaut hin. Danach wieder zuklappen.</p>
+    <div class="row"><button id="pk-t">Trainerkarte</button><button id="pk-a">Athletenkarte</button></div>
+    <div class="secret t" id="sec-t" hidden><strong style="color:var(--lb)">Dein Ziel als Trainer:</strong><p id="c-goal" style="margin:6px 0 0"></p></div>
+    <div class="secret a" id="sec-a" hidden><strong style="color:var(--ath)">Dein Hintergrund als Athlet:</strong><p id="c-ath" style="margin:6px 0 0"></p></div>
+  </div>
+  <div class="card"><strong style="color:#fff">So geht's</strong>
+    <ol style="margin:6px 0 0;padding-left:20px"><li>Handy zwischen euch legen.</li><li>Aufnahme starten. Wer spricht, tippt kurz auf seinen Namen.</li><li>5–8 Minuten spielen – nicht abbrechen, wenn es hakt.</li><li>Danach gemeinsam reflektieren und speichern.</li></ol>
+    <p class="hint" style="margin:10px 0 0">Die Spracherkennung läuft über den Dienst eures Handys (Apple bzw. Google). Es wird nur Text gespeichert, keine Audiodatei.</p>
+  </div>
+  <div class="row"><button id="back1">Zurück</button><button class="pri" id="to3">Gespräch starten</button></div>
+</section>
+
+<!-- 3 Gespräch -->
+<section id="s3" hidden>
+  <div class="stick">
+    <button class="rec" id="rec"><span class="dot"></span><span id="rec-l">Aufnahme starten</span></button>
+    <div class="who"><button class="T on" id="w-T">Trainer spricht</button><button class="A" id="w-A">Athlet spricht</button></div>
+    <div class="clock" id="clock">00:00</div>
+    <div class="focus" id="g-focus" style="margin-top:6px;padding:6px 12px;font-size:14px"></div>
+    <div class="warn" id="nosr" hidden>Live-Mitschrift geht in diesem Browser nicht. Öffnet die Seite in Safari (iPhone) oder Chrome (Android) – oder tippt die Beiträge unten kurz mit.</div>
+    <div class="hint" id="srmsg"></div>
+  </div>
+  <div id="proto"></div>
+  <form id="addf" class="row" style="margin-top:10px"><input id="addi" placeholder="Beitrag tippen …" autocomplete="off" style="flex:3"><button>+</button></form>
+  <p class="hint">Falsch erkannt? Text antippen und korrigieren. Name antippen tauscht Trainer/Athlet. Fähnchen = „hier sind wir abgebogen“.</p>
+  <button class="pri" id="to4" style="width:100%;margin-top:8px">Gespräch beenden</button>
+</section>
+
+<!-- 4 Reflexion -->
+<section id="s4" hidden>
+  <h2 style="font-size:26px">Kurz reflektieren</h2>
+  <div class="card" style="margin-top:12px"><strong style="color:#fff">Trainerziel (jetzt offen):</strong><p id="r-goal" style="margin:6px 0 0"></p></div>
+  <label for="n-t">Trainer: Wo hast du gemerkt, dass es kippt – oder dass es läuft?</label>
+  <textarea id="n-t" rows="3"></textarea>
+  <label for="n-a">Athlet: Welcher Satz hat bei dir etwas ausgelöst? Auf welchem Ohr hast du gehört?</label>
+  <textarea id="n-a" rows="3"></textarea>
+  <div id="fq"><label for="n-f" id="l-f">Fokus-Check: Wo ist das Werkzeug gelungen, wo nicht? Zitiert einen Satz.</label>
+  <textarea id="n-f" rows="3"></textarea></div>
+  <label for="n-g">Gemeinsam: Was würdet ihr beim nächsten Mal anders sagen?</label>
+  <textarea id="n-g" rows="3"></textarea>
+  <p class="hint">Tipp: Im Protokoll könnt ihr noch Fähnchen setzen, wo ihr abgebogen seid.</p>
+  <div class="row"><button id="back3">Zum Protokoll</button></div>
+  <button class="pri" id="send" style="width:100%;margin-top:12px">Speichern &amp; senden</button>
+  <div id="sent"></div>
+  <button id="new" style="width:100%;margin-top:22px">Nächste Runde</button>
+</section>
+
+<footer>Thorben Reimer · Finanzberater &amp; Performance Coach</footer>
+</div>
+
+<script>
+{
+const CASES=[
+ {id:'absage',title:'Die kurzfristige Absage',sport:'Athletiktraining, 19 Jahre',setting:'Der Athlet hat heute um 19:42 per Nachricht abgesagt – das dritte Mal in vier Wochen. Vor dem nächsten Training nimmt sich der Trainer fünf Minuten für ein Gespräch.',goal:'Herausfinden, was hinter den Absagen steckt – ohne Vorwurf. Am Ende steht eine gemeinsame Absprache, wie und bis wann abgesagt wird.',ath:'Du arbeitest seit Kurzem im Schichtdienst und schaffst es oft nicht. Es ist dir unangenehm, deshalb schreibst du lieber kurz.'},
+ {id:'spaet',title:'Immer zu spät',sport:'Leichtathletik-Gruppe, 16 Jahre',setting:'Die Athletin kommt seit Wochen 10–15 Minuten zu spät zum Gruppentraining. Die anderen sind genervt. Nach dem Training spricht der Trainer sie an.',goal:'Klar machen, was das Zuspätkommen bei der Gruppe auslöst, und eine verbindliche Lösung vereinbaren – die Athletin soll sich trotzdem willkommen fühlen.',ath:'Dein Bus kommt erst 10 Minuten vor Trainingsbeginn an, die Halle ist 15 Minuten entfernt. Du traust dich nicht, das zu sagen.'},
+ {id:'aufhoeren',title:'„Ich hör auf.“',sport:'Tennis, 15 Jahre',setting:'Nach vier verlorenen Turnierspielen in Folge sagt der Spieler am Ende des Trainings: „Ich glaub, ich hör auf mit Tennis.“',goal:'Verstehen statt überreden. Der Spieler soll sich ernst genommen fühlen. Ziel: ein zweites Gespräch in Ruhe vereinbaren, die Entscheidung bleibt offen.',ath:'Dein Vater schaut bei jedem Spiel zu und kommentiert jeden Fehler. Eigentlich spielst du gern – aber nicht so.'},
+ {id:'kritik',title:'Feedback nach der Niederlage',sport:'Handball, Erwachsene',setting:'Direkt nach einem knapp verlorenen Spiel. Der Spieler hat in der Schlussphase zweimal überhastet geworfen. Der Trainer möchte das ansprechen.',goal:'Einen konkreten Lernpunkt (Ruhe im Abschluss) so ansprechen, dass der Spieler ihn annimmt und nicht in die Abwehr geht.',ath:'Du weißt selbst, dass die Würfe schlecht waren, und bist wütend auf dich. Du hast das Gefühl, dass immer nur du kritisiert wirst.'},
+ {id:'praevention',title:'Präventionsübungen weggelassen',sport:'Fußball, 18 Jahre',setting:'Der Athlet macht im Plan nur noch das Krafttraining und lässt die Mobility- und Präventionsübungen weg. Der Trainer sieht es in der Trainings-App.',goal:'Den Sinn der Übungen nachvollziehbar machen und eine Zusage erreichen: zwei kurze Präventionseinheiten pro Woche.',ath:'Die Übungen sind dir zu langweilig und du merkst keinen Effekt. Kraft bringt dir sichtbar etwas.'},
+ {id:'schmerz',title:'Verschwiegene Schmerzen',sport:'Volleyball, 17 Jahre',setting:'Drei Tage vor dem Saisonhöhepunkt. Der Trainerin fällt auf, dass die Athletin beim Landen das rechte Knie schont. Sie bittet sie kurz zur Seite.',goal:'Eine ehrliche Schmerzangabe bekommen und eine Abklärung vereinbaren – ohne dass die Athletin Angst um ihren Platz bekommt.',ath:'Dein Knie tut seit einer Woche weh. Du hast Angst, nicht aufgestellt zu werden, wenn du es sagst.'}
+];
+const ROUNDS=[
+ {r:0,name:'Runde 0',label:'Ist-Zustand',tool:'',caseId:'absage',hint:'Kein Fokus – sprecht so, wie ihr es heute machen würdet.'},
+ {r:1,name:'Runde 1',label:'Beobachten statt bewerten',tool:'Beobachten statt bewerten',caseId:'absage',hint:'Beschreibe, was eine Kamera gesehen hätte. Keine Wertungen wie „schon wieder“, „immer“, „nie“, „typisch“.'},
+ {r:2,name:'Runde 2',label:'Ich-Botschaft',tool:'Ich-Botschaft',caseId:'spaet',hint:'Sag, was das Verhalten bei dir auslöst und warum: „Ich merke …, weil …“ statt „Du bist …“.'},
+ {r:3,name:'Runde 3',label:'Beziehung zeigen',tool:'Beziehung zeigen',caseId:'aufhoeren',hint:'Zeig, dass dir der Mensch wichtig ist – erst verstehen, dann lösen: „Mir ist wichtig, dass …“.'},
+ {r:4,name:'Runde 4',label:'Bitte statt Befehl',tool:'Bitte statt Befehl',caseId:'praevention',hint:'Mach aus dem Appell eine Frage oder ein Angebot: „Wärst du bereit …?“ statt „Du musst …“.'},
+ {r:5,name:'Live',label:'alle Werkzeuge',tool:'alle vier Werkzeuge',caseId:'schmerz',hint:'Beobachten, Ich-Botschaft, Beziehung zeigen, Bitte – alles kombinieren.'}
+];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mmss=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
+const KEY='tr-rollenspiel-v1';
+const fresh=()=>({round:0,kt:'',ka:'',caseId:'absage',turns:[],notes:{t:'',a:'',f:'',g:''},elapsed:0,step:1,start:null});
+let S=fresh();
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const cur=()=>CASES.find(c=>c.id===S.caseId);
+const rnd=()=>ROUNDS.find(x=>x.r===S.round)||ROUNDS[0];
+function focusHTML(el){const R=rnd();el.innerHTML=`<strong>${esc(R.name)}${R.tool?' · Fokus: '+esc(R.tool):' · Ist-Zustand'}</strong><br>${esc(R.hint)}`}
+let speaker='T',open=false,partial='',want=false,live=false,t0=0,tick=null;
+
+function go(n){S.step=n;save();[1,2,3,4].forEach(i=>$('#s'+i).hidden=i!==n);window.scrollTo(0,0);
+  if(n===1)renderCases();if(n===2)renderBrief();if(n===3){gf();renderProto()}if(n===4)renderRefl()}
+
+/* 1 */
+$('#kt').value=S.kt||'';$('#ka').value=S.ka||'';
+$('#kt').addEventListener('input',e=>{S.kt=e.target.value;save();chk()});
+$('#ka').addEventListener('input',e=>{S.ka=e.target.value;save();chk()});
+const chk=()=>{$('#to2').disabled=!(S.caseId&&(S.kt||'').trim()&&(S.ka||'').trim())};
+function renderCases(){
+  $('#rounds').innerHTML=ROUNDS.map(R=>`<button class="${R.r===S.round?'on':''}" data-r="${R.r}">${esc(R.name)} · ${esc(R.label)}</button>`).join('');
+  focusHTML($('#r-focus'));
+  const rec=rnd().caseId;
+  $('#cases').innerHTML=CASES.map(c=>`<button class="case${S.caseId===c.id?' sel':''}" data-id="${c.id}"><h3>${esc(c.title)}${c.id===rec?'<span class="rec-tag">Fall dieser Runde</span>':''}</h3><span class="hint">${esc(c.sport)}</span></button>`).join('');chk();
+}
+$('#rounds').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;S.round=+b.dataset.r;S.caseId=rnd().caseId;save();renderCases()});
+$('#cases').addEventListener('click',e=>{const b=e.target.closest('.case');if(!b)return;S.caseId=b.dataset.id;save();renderCases()});
+$('#to2').addEventListener('click',()=>go(2));
+
+/* 2 */
+function renderBrief(){focusHTML($('#b-focus'));const c=cur();$('#c-title').textContent=c.title;$('#c-set').textContent=c.setting;$('#c-goal').textContent=c.goal;$('#c-ath').textContent=c.ath;$('#sec-t').hidden=true;$('#sec-a').hidden=true;$('#pk-t').textContent='Trainerkarte';$('#pk-a').textContent='Athletenkarte'}
+const peek=(b,s,l)=>{const el=$(s);el.hidden=!el.hidden;$(b).textContent=el.hidden?l:l+' zuklappen'};
+$('#pk-t').addEventListener('click',()=>peek('#pk-t','#sec-t','Trainerkarte'));
+$('#pk-a').addEventListener('click',()=>peek('#pk-a','#sec-a','Athletenkarte'));
+$('#back1').addEventListener('click',()=>go(1));
+$('#to3').addEventListener('click',()=>{if(!S.start)S.start=new Date().toISOString();go(3)});
+const gf=()=>{const R=rnd();$('#g-focus').textContent=R.tool?'Fokus: '+R.tool:'Runde 0 · Ist-Zustand – ohne Hilfen'};
+
+/* 3 */
+const now=()=>S.elapsed+(live?(Date.now()-t0)/1000:0);
+function setSp(sp){if(sp===speaker)return;speaker=sp;open=false;$('#w-T').classList.toggle('on',sp==='T');$('#w-A').classList.toggle('on',sp==='A');renderProto()}
+$('#w-T').addEventListener('click',()=>setSp('T'));$('#w-A').addEventListener('click',()=>setSp('A'));
+function addText(sp,text){text=String(text||'').trim();if(!text)return;const l=S.turns[S.turns.length-1];
+  if(open&&l&&l.sp===sp)l.text+=' '+text;else S.turns.push({sp,text,t:now(),flag:false});open=true;save();renderProto()}
+function renderProto(){
+  const b=$('#proto');
+  if(!S.turns.length&&!partial){b.innerHTML='<div class="empty">Noch nichts aufgenommen.</div>';return}
+  b.innerHTML=S.turns.map((t,i)=>`<div class="turn ${t.sp}${t.flag?' flag':''}" data-i="${i}"><div class="m"><button class="sw" data-a="sw">${t.sp==='T'?'Trainer':'Athlet'}</button><span>${mmss(t.t)}</span><button data-a="fl" class="${t.flag?'on':''}" aria-label="Hier abgebogen">⚑</button><button data-a="del" aria-label="Löschen">×</button></div><div class="x" contenteditable="true">${esc(t.text)}</div></div>`).join('')
+   +(partial?`<div class="turn ${speaker} partial"><div class="m">${speaker==='T'?'Trainer':'Athlet'} …</div><div class="x"></div></div>`:'');
+  if(partial)b.querySelector('.partial .x').textContent=partial;
+  if(live&&b.lastElementChild)b.lastElementChild.scrollIntoView({block:'nearest'});
+}
+$('#proto').addEventListener('click',e=>{const bt=e.target.closest('button[data-a]');if(!bt)return;const i=+bt.closest('.turn').dataset.i,t=S.turns[i];
+  if(bt.dataset.a==='sw')t.sp=t.sp==='T'?'A':'T';if(bt.dataset.a==='fl')t.flag=!t.flag;if(bt.dataset.a==='del')S.turns.splice(i,1);open=false;save();renderProto()});
+$('#proto').addEventListener('focusout',e=>{const x=e.target.closest('.x[contenteditable]');if(!x)return;const i=+x.closest('.turn').dataset.i;if(S.turns[i]){S.turns[i].text=x.textContent.trim();save()}});
+$('#addf').addEventListener('submit',e=>{e.preventDefault();open=false;addText(speaker,$('#addi').value);open=false;$('#addi').value=''});
+
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const android=/Android/i.test(navigator.userAgent);
+let rec=null;
+if(!SR){$('#nosr').hidden=false;$('#rec').disabled=true}
+else{
+  rec=new SR();rec.lang='de-DE';rec.interimResults=true;rec.continuous=!android;
+  rec.onresult=e=>{let it='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal){partial='';addText(speaker,r[0].transcript)}else it+=r[0].transcript}partial=it;renderProto()};
+  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){want=false;$('#srmsg').textContent='Mikrofon nicht erlaubt. In den Einstellungen freigeben oder Beiträge tippen.'}else if(e.error==='network'){$('#srmsg').textContent='Keine Internetverbindung – Spracherkennung braucht Netz.'}};
+  rec.onend=()=>{if(partial){addText(speaker,partial);partial=''}if(want){try{rec.start()}catch(x){}}else setLive(false)};
+}
+function setLive(on){
+  if(on&&!live){live=true;t0=Date.now();tick=setInterval(()=>$('#clock').textContent=mmss(now()),500)}
+  if(!on&&live){S.elapsed+=(Date.now()-t0)/1000;live=false;clearInterval(tick);$('#clock').textContent=mmss(S.elapsed);save()}
+  $('#rec').classList.toggle('live',on);$('#rec-l').textContent=on?'Aufnahme pausieren':(S.turns.length?'Aufnahme fortsetzen':'Aufnahme starten');
+}
+$('#rec').addEventListener('click',()=>{
+  if(!rec)return;
+  if(want){want=false;try{rec.stop()}catch(x){}return}
+  want=true;open=false;$('#srmsg').textContent='';
+  try{rec.start();setLive(true)}catch(x){setLive(true)}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&want){want=false;try{rec.stop()}catch(x){}}});
+$('#to4').addEventListener('click',()=>{if(want){want=false;try{rec.stop()}catch(x){}}go(4)});
+
+/* 4 */
+['t','a','f','g'].forEach(k=>$('#n-'+k).addEventListener('input',e=>{S.notes[k]=e.target.value;save()}));
+function renderRefl(){const R=rnd();$('#r-goal').textContent=cur().goal;$('#fq').hidden=!R.tool;$('#l-f').textContent=`Fokus-Check „${R.tool}“: Wo ist es gelungen, wo nicht? Zitiert einen Satz.`;['t','a','f','g'].forEach(k=>$('#n-'+k).value=S.notes[k]||'');$('#sent').innerHTML=''}
+$('#back3').addEventListener('click',()=>go(3));
+function payload(){const c=cur(),R=rnd();return{app:'tr-gespraechslabor',v:2,round:R.r,roundName:R.name,tool:R.tool,trainer:S.kt.trim(),athlet:S.ka.trim(),pair:S.kt.trim()+' / '+S.ka.trim(),caseId:c.id,case:{title:c.title,sport:c.sport,setting:c.setting,goal:c.goal,ath:c.ath},start:S.start,saved:new Date().toISOString(),elapsed:Math.round(S.elapsed),turns:S.turns,notes:S.notes}}
+$('#send').addEventListener('click',async()=>{
+  if(S.turns.length<2){$('#sent').innerHTML='<div class="warn">Im Protokoll stehen noch keine zwei Beiträge.</div>';return}
+  const p=payload(),d=new Date(),ds=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const name=`Rollenspiel_R${p.round}_${(p.trainer+'-'+p.athlet).replace(/[^\wäöüÄÖÜß-]+/g,'_')}_${p.caseId}_${ds}.json`;
+  const file=new File([JSON.stringify(p,null,1)],name,{type:'application/json'});
+  try{
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});$('#sent').innerHTML='<div class="ok">Geteilt. Legt die Datei im Teams-Kanal in den Ordner „Rollenspiele“.</div>';return}
+  }catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();
+  $('#sent').innerHTML='<div class="ok">Datei gespeichert (Downloads). Ladet sie im Teams-Kanal in den Ordner „Rollenspiele“ hoch.</div>';
+});
+let conf=false;
+$('#new').addEventListener('click',()=>{if(!conf){conf=true;$('#new').textContent='Gesendet? Dann nochmal tippen';setTimeout(()=>{conf=false;$('#new').textContent='Nächste Runde'},4000);return}
+  const nr=Math.min(S.round+1,5);S=fresh();S.round=nr;S.caseId=rnd().caseId;save();$('#kt').value='';$('#ka').value='';$('#new').textContent='Nächste Runde';conf=false;$('#clock').textContent='00:00';go(1)});
+
+if(S.step>1&&!cur())S.step=1;
+$('#clock').textContent=mmss(S.elapsed);
+go(S.step||1);
+}
+</script>
+</body>
+</html>
