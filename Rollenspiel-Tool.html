@@ -48,7 +48,8 @@ header .s{font-size:13px;color:var(--muted)}
 .turn.A{border-color:var(--ath)}.turn.flag{background:#2E2A1E}
 .turn .m{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
 .turn .m button{min-height:34px;padding:2px 10px;font-size:13px}
-.turn .m .sw{margin-right:auto}
+.turn .m .nm{margin-right:auto;font-weight:600;color:#fff}
+.turn .m .sw{min-width:40px}
 .turn .m .on{background:#E8A92A;color:#161E2E;border-color:#E8A92A}
 .turn .x{color:var(--ink);outline:none;padding:4px 0;white-space:pre-wrap}
 .partial{opacity:.6;font-style:italic}
@@ -163,7 +164,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const cur=()=>CASES.find(c=>c.id===S.caseId);
 const rnd=()=>ROUNDS.find(x=>x.r===S.round)||ROUNDS[0];
 function focusHTML(el){const R=rnd();el.innerHTML=`<strong>${esc(R.name)}${R.tool?' · Fokus: '+esc(R.tool):' · Ist-Zustand'}</strong><br>${esc(R.hint)}`}
-let speaker='T',open=false,partial='',want=false,live=false,t0=0,tick=null;
+let speaker='T',sessSp='T',open=false,partial='',want=false,live=false,t0=0,tick=null;
 
 function go(n){S.step=n;save();[1,2,3,4].forEach(i=>$('#s'+i).hidden=i!==n);window.scrollTo(0,0);
   if(n===1)renderCases();if(n===2)renderBrief();if(n===3){gf();renderProto()}if(n===4)renderRefl()}
@@ -194,15 +195,17 @@ const gf=()=>{const R=rnd();$('#g-focus').textContent=R.tool?'Fokus: '+R.tool:'R
 
 /* 3 */
 const now=()=>S.elapsed+(live?(Date.now()-t0)/1000:0);
-function setSp(sp){if(sp===speaker)return;speaker=sp;open=false;$('#w-T').classList.toggle('on',sp==='T');$('#w-A').classList.toggle('on',sp==='A');renderProto()}
+function setSp(sp){if(sp===speaker)return;speaker=sp;$('#w-T').classList.toggle('on',sp==='T');$('#w-A').classList.toggle('on',sp==='A');
+  if(live&&rec){try{rec.stop()}catch(x){}}else open=false;
+  renderProto()}
 $('#w-T').addEventListener('click',()=>setSp('T'));$('#w-A').addEventListener('click',()=>setSp('A'));
 function addText(sp,text){text=String(text||'').trim();if(!text)return;const l=S.turns[S.turns.length-1];
   if(open&&l&&l.sp===sp)l.text+=' '+text;else S.turns.push({sp,text,t:now(),flag:false});open=true;save();renderProto()}
 function renderProto(){
   const b=$('#proto');
   if(!S.turns.length&&!partial){b.innerHTML='<div class="empty">Noch nichts aufgenommen.</div>';return}
-  b.innerHTML=S.turns.map((t,i)=>`<div class="turn ${t.sp}${t.flag?' flag':''}" data-i="${i}"><div class="m"><button class="sw" data-a="sw">${t.sp==='T'?'Trainer':'Athlet'}</button><span>${mmss(t.t)}</span><button data-a="fl" class="${t.flag?'on':''}" aria-label="Hier abgebogen">⚑</button><button data-a="del" aria-label="Löschen">×</button></div><div class="x" contenteditable="true">${esc(t.text)}</div></div>`).join('')
-   +(partial?`<div class="turn ${speaker} partial"><div class="m">${speaker==='T'?'Trainer':'Athlet'} …</div><div class="x"></div></div>`:'');
+  b.innerHTML=S.turns.map((t,i)=>`<div class="turn ${t.sp}${t.flag?' flag':''}" data-i="${i}"><div class="m"><span class="nm">${t.sp==='T'?'Trainer':'Athlet'}</span><span>${mmss(t.t)}</span><button class="sw" data-a="sw" aria-label="Sprecher tauschen" title="Sprecher tauschen">⇄</button><button data-a="fl" class="${t.flag?'on':''}" aria-label="Hier abgebogen">⚑</button><button data-a="del" aria-label="Löschen">×</button></div><div class="x" contenteditable="true">${esc(t.text)}</div></div>`).join('')
+   +(partial?`<div class="turn ${sessSp} partial"><div class="m">${sessSp==='T'?'Trainer':'Athlet'} …</div><div class="x"></div></div>`:'');
   if(partial)b.querySelector('.partial .x').textContent=partial;
   if(live&&b.lastElementChild)b.lastElementChild.scrollIntoView({block:'nearest'});
 }
@@ -217,9 +220,9 @@ let rec=null;
 if(!SR){$('#nosr').hidden=false;$('#rec').disabled=true}
 else{
   rec=new SR();rec.lang='de-DE';rec.interimResults=true;rec.continuous=!android;
-  rec.onresult=e=>{let it='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal){partial='';addText(speaker,r[0].transcript)}else it+=r[0].transcript}partial=it;renderProto()};
+  rec.onresult=e=>{let it='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal){partial='';addText(sessSp,r[0].transcript)}else it+=r[0].transcript}partial=it;renderProto()};
   rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){want=false;setLive(false);$('#srmsg').textContent='Mikrofon nicht erlaubt. In den Einstellungen freigeben oder Beiträge tippen.'}else if(e.error==='network'){$('#srmsg').textContent='Keine Internetverbindung – Spracherkennung braucht Netz.'}};
-  rec.onend=()=>{if(partial){addText(speaker,partial);partial=''}if(want){try{rec.start()}catch(x){}}};
+  rec.onend=()=>{if(partial){addText(sessSp,partial);partial=''}if(want){if(sessSp!==speaker)open=false;sessSp=speaker;try{rec.start()}catch(x){}}};
 }
 function setLive(on){
   if(on&&!live){live=true;t0=Date.now();tick=setInterval(()=>$('#clock').textContent=mmss(now()),500)}
@@ -229,7 +232,7 @@ function setLive(on){
 $('#rec').addEventListener('click',()=>{
   if(!rec)return;
   if(want){want=false;setLive(false);try{rec.stop()}catch(x){}setTimeout(()=>{if(!want){try{rec.abort()}catch(x){}}},2000);return}
-  want=true;open=false;$('#srmsg').textContent='';
+  want=true;open=false;$('#srmsg').textContent='';sessSp=speaker;
   try{rec.start()}catch(x){}
   setLive(true)
 });
